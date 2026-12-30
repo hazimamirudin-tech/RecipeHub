@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Saved Recipes - RecipeHub</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+
+    <div style="display: flex; align-items: center; gap: 15px;">
+
+        <h1 style="margin: 0;">Saved Recipes</h1>
+
+        <input
+            type="text"
+            id="savedRecipeSearch"
+            placeholder="Search saved recipes..."
+            style="padding: 8px; width: 220px;"
+        >
+
+        {% if request.args.get('removed') %}
+            <span style="color: green; font-size: 14px;">
+                ({{ request.args.get('removed') }}) successfully removed!
+            </span>
+        {% endif %}
+
+        </div>
+
+        <div style="display: flex; gap: 10px;">
+
+            <a href="{{ url_for('profile') }}">
+                <button type="button">Back to My Profile</button>
+            </a>
+
+            <a href="{{ url_for('home') }}">
+                <button type="button">Back to Homepage</button>
+            </a>
+
+        </div>
+
+    </div>
+
+    {% if saved_recipes %}
+
+        <div id="savedRecipeList">
+
+        {% for recipe in saved_recipes %}
+
+            <div class="saved-recipe-card"
+                 data-title="{{ recipe['title'] | lower }}"
+                 style="display: flex;
+                        justify-content: space-between;
+                        align-items: center;
+                        border: 1px solid #ddd;
+                        padding: 15px;
+                        margin-bottom: 15px;
+                        border-radius: 8px;
+                        gap: 20px;">
+                        
+                <div style="flex: 1;">
+
+                <h3>
+                    <a href="{{ url_for('recipe_details', recipe_id=recipe['id'], source='saved') }}"
+                       style="text-decoration: none; color: inherit;">
+                        {{ recipe['title'] }}
+                    </a> 
+                </h3>
+
+                <p>{{ recipe['description'] }}</p>
+
+                {% if session.get('user_id') == recipe['user_id'] %}
+
+                    <a href="{{ url_for('edit_recipe', recipe_id=recipe['id']) }}">
+                        <button type="button">Edit Recipe</button>
+                    </a>
+                {% endif %}
+
+                <form action="{{url_for('remove_saved_recipe', recipe_id=recipe['id']) }}"
+                      method="POST"
+                      style="display: inline;">
+                    
+                    <button type="submit">Remove</button>
+                </form>  
+            </div>
+
+            <div style="flex-shrink: 0;">
+
+                {% if recipe ['signed_image_url'] %}
+
+                    <img src="{{ recipe['signed_image_url'] }}"
+                         alt="{{ recipe['title'] }}"
+                         style="width: 180px;
+                                height: 140px;
+                                object-fit: cover;
+                                border-radius: 8px;">
+                                
+                {% else %}
+
+                    <div style="width: 180px;
+                                height: 140px;
+                                background: #f0f0f0;
+                                border-radius: 8px;
+                                display: flex;
+                                align-items: center;
+                                justify-content: center;">
+                        No image
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+        </div>
+
+        <p id="noSavedResults" style="display: none;">
+            No matching saved recipes found.
+        </p>
+
+    {% else %}
+            
+        <p>You haven't saved any recipes yet.</p>
+
+    {% endif %}
+
+<script>
+
+    const savedRecipeSearch = document.getElementById("savedRecipeSearch");
+
+    if (savedRecipeSearch) {
+
+            savedRecipeSearch.addEventListener("input", function () {
+
+                const searchValue = this.value.toLowerCase();
+
+                const recipeCards = document.querySelectorAll(".saved-recipe-card");
+
+                let visibleCount = 0;
+
+                recipeCards.forEach(function(card) {
+
+                    const recipeTitle = card.getAttribute("data-title");
+
+                    if (recipeTitle.includes(searchValue)) {
+
+                        card.style.display = "flex";
+                        visibleCount++;
+
+                    } else {
+
+                            card.style.display = "none";
+                    }
+                });
+
+                const noResults = documet.getElementById("noSavedResults");
+
+                if (noResults) {
+                    noResults.style.display = visibleCount === 0 ? "block" : "none";
+                }
+
+            });
+    }
+
+</script>
+
+<script src="{{ url_for('static', filename='js/script.js') }}" defer></script>
+
+</body>
+</html>

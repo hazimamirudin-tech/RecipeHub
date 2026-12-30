@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ recipe.title }} - RecipeHub</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <!-- Navigation -->
+     <nav class="navbar">
+
+        <a href="{{ url_for('home') }}" class="navbar-brand">
+            RecipeHub
+        </a>
+
+        <div class="navbar-links">
+        {% if source == "profile" %}
+            <a href="{{ url_for('profile') }}">My Profile</a>
+        {% endif %}
+
+        <a href="{{ url_for('home') }}">Homepage</a>
+        </div>
+
+     </nav>
+
+     <main class="container recipe-detail-container">
+
+        <!-- Recipe Header -->
+         <section class="recipe-detail-header">
+
+            <div class="recipe-detail-title-area">
+
+                <h1 class="page-title">{{ recipe.title }}</h1>
+
+                {% if recipe['user_id'] == session.get('user_id') %}
+                    {% if recipe.visibility == 'public' %}
+                        <span class="visibility-label public-label">PUBLIC</span>
+                    {% else %}
+                        <span class="visibility-label private-label">PRIVATE</span>
+                    {% endif %}
+                {% endif %}
+
+            </div>
+
+            <div class="recipe-actions">
+
+            {% if session.get('user_id') %}
+
+                <form action="{{ url_for('save_recipe', recipe_id=recipe['id']) }}"
+                      method="POST">
+                    
+                    <input type="hidden" name="source" value="{{ source }}">
+                
+                    <button type="submit" class="btn">
+                        Save Recipe
+                    </button>
+
+                </form>
+
+                {% if session.get('user_id') == recipe['user_id'] %}
+                    <a href="{{ url_for('edit_recipe', recipe_id=recipe['id']) }}"
+                       class="btn btn-secondary">
+                        Edit Recipe
+                    </a> 
+                {% endif %}
+
+            {% endif %}
+
+            </div>
+
+            {% if request.args.get('saved') == '1' %}
+                <p id="savedMessage" class="alert alert-success">
+                    Recipe saved!
+                </p>
+            {% endif %}
+
+            {% if request.args.get('edited') %}
+                <p id="editedMessage" class="alert alert-success">
+                    Recipe updated successfully!
+                </p>
+            {% endif %}
+
+         </section>
+
+         <!-- Recipe Content -->
+          <div class="recipe-detail-grid">
+
+            <!-- Recipe Information -->
+             <div class="recipe-detail-content">
+
+                <!-- Description -->
+                 <section class="recipe-section card">
+
+                    <h2 class="section-heading-bubble">Description</h2>
+
+                    <p class="recipe-detail-text">
+                        {{ recipe.description or 'No description provided.' }}
+                    </p>
+
+                 </section>
+
+                 <section class="recipe-section card">
+
+                    <h2 class="section-heading-bubble">Ingredients</h2>
+
+                    <p class="recipe-detail-text preserve-lines">{{ recipe.ingredients }}</p>
+
+                 </section>
+
+                 <!-- Instructions -->
+                  <section class="recipe-section card">
+
+                    <h2 class="section-heading-bubble">Instructions</h2>
+
+                    <p class="recipe-detail-text preserve-lines">{{ recipe.instructions }}</p>
+
+                  </section>
+
+                  <!-- Cooking Information -->
+                  <section class="recipe-section card">
+
+                    <h2 class="section-heading-bubble">Cooking Information</h2>
+
+                    <div class="cooking-info">
+
+                        <div class="cooking-info-item">
+                            <span>Preparation Time</span>
+                            <strong>{{ recipe.prep_time_minutes }} minutes</strong>
+                        </div>
+
+                        <div class="cooking-info-item">
+                            <span>Cooking Time</span>
+                            <strong>{{ recipe.cook_time_minutes }} minutes</strong>
+                        </div>
+
+                        <div class="cooking-info-item">
+                            <span>Servings</span>
+                            <strong>{{ recipe.servings }}</strong>
+                        </div>
+
+                    </div>
+
+                  </section>
+
+             </div>
+
+             <!-- Recipe Image-->
+              <div class="recipe-detail-image">
+
+                {% if recipe.signed_image_url %}
+
+                    <img src="{{ recipe.signed_image_url }}"
+                         alt="{{ recipe.title }}">
+                         
+                {% else %}
+
+                    <div class="recipe-image-placeholder">
+                        🍽
+                    </div>
+                
+                {% endif %}
+
+              </div>
+
+          </div>
+
+     </main>
+
+<!-- Automatically hide success messages -->
+<script>
+
+    const savedMessage = document.getElementById("savedMessage");
+    const editedMessage = document.getElementById("editedMessage");
+
+    [savedMessage, editedMessage].forEach(function(message) {
+
+        if (message) {
+            setTimeout(function() {
+                message.style.display = "none";
+            }, 5000);
+        }
+    });
+
+</script>
+
+<script src="{{ url_for('static', filename='js/script.js') }}" defer></script>
+
+</body>
+</html>

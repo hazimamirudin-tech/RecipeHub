@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RecipeHub</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <!-- Navigation -->
+     <nav class="navbar">
+
+        <a href="{{ url_for('home') }}" class="navbar-brand">
+            RecipeHub
+        </a>
+
+        <button class="menu-toggle"
+                id="menuToggle"
+                type="button"
+                aria-label="Toggle navigation"
+                aria-expanded="false"
+                aria-controls="navbarLinks">
+            ☰
+        </button>
+
+        <div class="navbar-links" id="navbarLinks">
+
+            {% if session.get('user_id') %}
+
+                <a href="{{ url_for('profile') }}">My Profile</a>
+                <a href="{{ url_for('logout') }}" class="btn">Logout</a>
+
+            {% else %}
+
+                <a href="{{ url_for('login') }}">Login</a>
+                <a href="{{ url_for('signup') }}" class="btn">Sign Up</a>
+
+            {% endif %}
+
+        </div>
+
+     </nav>
+
+     <!-- Main Content -->
+      <main class="container">
+
+        <!-- Welcome Station -->
+         <section class="page-header">
+
+            {% if username %}
+                <h1 class="page-title">Welcome back, {{ username }}!</h1>
+            {% else %}
+                <h1 class="page-title">Welcome to RecipeHub</h1>
+            {% endif %}
+
+            <p class="page-subtitle">
+                Discover delicious recipes shared by our community.
+            </p>
+
+        </section>
+
+        <!-- Community Recipes -->
+         <section class="section">
+
+            <div class="page-header">
+                <h2 class="section-title">Community Recipes</h2>
+            </div>
+
+            {% if recipes %}
+
+                <p class="recipe-count">
+                    We found {{ recipes|length }} published recipes!
+                </p>
+
+                <div class="recipe-list">
+
+                    {% for recipe in recipes %}
+
+                        <article class="recipe-card card">
+
+                            <div class="recipe-card-content">
+
+                                <h3 class="recipe-card-title">
+
+                                    <a href="{{ url_for('recipe_details', recipe_id=recipe.id, source='home') }}">
+                                        {{ recipe.title }}
+                                    </a>
+
+                                </h3>
+
+                                {% if recipe.description %}
+                                    <p class="card-description">
+                                        {{ recipe.description }}
+                                    </p>
+                                {% endif %}
+
+                                <div class="recipe-meta">
+
+                                    <p>
+                                        <strong>Preparation:</strong>
+                                        {{ recipe.prep_time_minutes }} minutes
+                                    </p>
+
+                                    <p>
+                                        <strong>Cooking:</strong>
+                                        {{ recipe.cook_time_minutes }} minutes
+                                    </p>
+
+                                    <p>
+                                        <strong>Servings:</strong>
+                                        {{ recipe.servings }}
+                                    </p>
+
+                                </div>
+
+                            </div>
+
+                            <div class="recipe-card-image">
+
+                                {% if recipe.signed_image_url %}
+
+                                    <img src="{{ recipe.signed_image_url }}"
+                                         alt="{{ recipe.title }}"
+                                         class="recipe-image-small">
+                                         
+                                {% else %}
+
+                                    <div class="recipe-image-placeholder">
+                                        🍽
+                                    </div>
+
+                                {% endif %}
+
+                            </div>
+
+                        </article>
+
+                    {% endfor %}
+
+                </div>
+
+            {% else %}
+
+                <div class="empty-state">
+                    <h3>No published recipes yet</h3>
+                    <p>Be the first to share a delicious recipe with the community!</p>
+                </div>
+
+            {% endif %}
+
+         </section>
+
+      </main>
+
+<script src="{{ url_for('static', filename='js/script.js') }}" defer></script>
+
+</body>
+</html>
